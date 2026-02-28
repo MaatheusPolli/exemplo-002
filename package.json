@@ -1,0 +1,27 @@
+{
+    "name": "movie-recommendations-with-ml",
+    "version": "1.0.0",
+    "description": "A movie recommendation system with TensorFlow.js and SQLite",
+    "main": "index.js",
+    "type": "module",
+    "scripts": {
+        "start": "node server.js",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "keywords": [
+        "movies",
+        "tensorflow",
+        "recommendation",
+        "javascript",
+        "sqlite"
+    ],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "express": "^4.18.2",
+        "sqlite3": "^5.1.6"
+    },
+    "devDependencies": {
+        "browser-sync": "^3.0.4"
+    }
+}
