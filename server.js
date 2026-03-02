@@ -16,6 +16,14 @@ function initDatabase() {
     const dbExists = fs.existsSync(dbPath);
     const db = new sqlite3.Database(dbPath);
 
+    db.serialize(() => {
+        // Criar tabelas se não existirem (Garante compatibilidade com bancos antigos)
+        db.run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, age INTEGER NOT NULL)`);
+        db.run(`CREATE TABLE IF NOT EXISTS movies (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, genre TEXT NOT NULL, rating REAL NOT NULL, year INTEGER NOT NULL, director TEXT NOT NULL)`);
+        db.run(`CREATE TABLE IF NOT EXISTS likes (user_id INTEGER, movie_id INTEGER, FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(movie_id) REFERENCES movies(id), PRIMARY KEY(user_id, movie_id))`);
+        db.run(`CREATE TABLE IF NOT EXISTS training_history (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, samples INTEGER NOT NULL, accuracy REAL NOT NULL, loss REAL NOT NULL)`);
+    });
+
     if (!dbExists) {
         console.log("Iniciando banco de dados pela primeira vez...");
         
@@ -24,10 +32,6 @@ function initDatabase() {
         const usersNames = ['Ana', 'Bruno', 'Carlos', 'Daniela', 'Eduardo', 'Fernanda', 'Gabriel', 'Helena', 'Ítalo', 'Juliana'];
 
         db.serialize(() => {
-            db.run(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, age INTEGER NOT NULL)`);
-            db.run(`CREATE TABLE movies (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, genre TEXT NOT NULL, rating REAL NOT NULL, year INTEGER NOT NULL, director TEXT NOT NULL)`);
-            db.run(`CREATE TABLE likes (user_id INTEGER, movie_id INTEGER, FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(movie_id) REFERENCES movies(id), PRIMARY KEY(user_id, movie_id))`);
-
             const userStmt = db.prepare("INSERT INTO users (name, age) VALUES (?, ?)");
             usersNames.forEach(name => userStmt.run(name, Math.floor(Math.random() * 40) + 18));
             userStmt.finalize();
@@ -123,6 +127,24 @@ app.delete('/api/likes', (req, res) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ success: true });
     });
+});
+
+app.get('/api/training-history', (req, res) => {
+    db.all("SELECT * FROM training_history ORDER BY id DESC LIMIT 10", [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(rows);
+    });
+});
+
+app.post('/api/training-history', (req, res) => {
+    const { date, samples, accuracy, loss } = req.body;
+    db.run("INSERT INTO training_history (date, samples, accuracy, loss) VALUES (?, ?, ?, ?)", 
+        [date, samples, accuracy, loss], 
+        function(err) {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ id: this.lastID, success: true });
+        }
+    );
 });
 
 import os from 'os';
