@@ -36,12 +36,53 @@ Este projeto é um sistema de recomendação de filmes completo (Full-stack), ut
 
 ## 🧠 Lógica de Recomendação
 
-O sistema utiliza os seguintes atributos para calcular a compatibilidade:
+O Worker (`src/workers/modelTrainingWorker.js`) transforma cada par usuário × filme num vetor de features e treina uma rede MLP para prever a chance de o usuário curtir o filme. As features recebem pesos de escala (`WEIGHTS`) antes de entrar na rede:
 - **Gênero (Peso: 0.4)**
 - **Avaliação/Rating (Peso: 0.2)**
 - **Ano de Lançamento (Peso: 0.2)**
 - **Diretor (Peso: 0.1)**
 - **Idade do Usuário (Peso: 0.1)**
 
+Todos os filmes recebem um score do modelo e são listados do maior para o menor (os já curtidos não são filtrados). Cada treino grava amostras, acurácia e perda em `training_history`.
+
+## 🔌 API
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET / POST | `/api/movies` | Lista / cadastra filmes |
+| GET / POST | `/api/users` | Lista usuários com seus likes / cadastra usuário |
+| POST / DELETE | `/api/likes` | Curte / descurte (`user_id`, `movie_id`) |
+| GET / POST | `/api/training-history` | Últimos 10 treinos / registra um treino |
+
+## 📂 Estrutura
+
+```text
+├── server.js            API Express + criação e seed do SQLite
+├── index.html / style.css
+├── src/
+│   ├── index.js
+│   ├── controller/      Model, Movie, TFVisor, User, Worker
+│   ├── service/         MovieService, UserService (fetch da API)
+│   ├── view/            views + templates HTML
+│   ├── events/          barramento de eventos
+│   └── workers/modelTrainingWorker.js
+└── database.sqlite      gerado na primeira execução
+```
+
+![Demonstração](demo.jpg)
+
+## 🗺️ Planejamento
+
+Próximos passos: servir só arquivos públicos, validar a API, criar testes e medir o modelo com métricas de ranking contra um baseline.
+
 ---
-*Este projeto foi desenvolvido com foco em arquitetura de software escalável e inteligência artificial aplicada ao navegador.*
+*Projeto focado em arquitetura de front-end e inteligência artificial aplicada no navegador.*
+
+## Licença
+
+Este projeto usa **licença dupla**. O texto completo está em [LICENSE](LICENSE).
+
+- **Uso pessoal, educacional e não comercial:** livre, nos termos da licença MIT (mantenha o aviso de copyright).
+- **Uso comercial:** exige licença comercial. Isso inclui usar em produto ou serviço comercial, vender acesso ou derivados, usar em atividades com fins lucrativos e implantar em empresas.
+
+Contato para licença comercial: ma.polli@hotmail.com
