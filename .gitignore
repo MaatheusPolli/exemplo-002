@@ -137,3 +137,9 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+# Planejamento local: nunca versionar
+planejamento.md
+# Bancos locais: gerados automaticamente, nunca versionar
+database.sqlite
+data/*.sqlite
+docs/post-linkedin.md
