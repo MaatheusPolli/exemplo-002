@@ -6,7 +6,8 @@
     "type": "module",
     "scripts": {
         "start": "node server.js",
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "vitest run",
+        "import:movielens": "node scripts/import-movielens.js"
     },
     "keywords": [
         "movies",
@@ -15,13 +16,16 @@
         "javascript",
         "sqlite"
     ],
-    "author": "",
-    "license": "ISC",
+    "author": "Matheus Polli",
+    "license": "SEE LICENSE IN LICENSE",
     "dependencies": {
         "express": "^4.18.2",
+        "fflate": "^0.8.3",
         "sqlite3": "^5.1.6"
     },
     "devDependencies": {
-        "browser-sync": "^3.0.4"
+        "browser-sync": "^3.0.4",
+        "supertest": "^7.3.1",
+        "vitest": "^4.1.12"
     }
 }
