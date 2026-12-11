@@ -143,3 +143,6 @@ planejamento.md
 database.sqlite
 data/*.sqlite
 docs/post-linkedin.md
+
+# Documentação interna: não versionar
+docs/
