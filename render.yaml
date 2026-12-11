@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: movie-recommender
+    env: node
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_PATH
+        value: /var/data/database.sqlite
+    disk:
+      name: movie-recommender-data
+      mountPath: /var/data
+      sizeGB: 1
